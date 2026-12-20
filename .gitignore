@@ -1,0 +1,39 @@
+# Build outputs
+**/target/
+**/build/
+**/dist/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.class
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+**/application-local.properties
+
+# Local backups
+*.working
+*.bak
+*.backup
+*~
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary API test payloads
+/backend/banking-platform/request*.json
+
+# Generated Spring Boot help file
+/backend/banking-platform/HELP.md
