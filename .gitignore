@@ -37,3 +37,6 @@ desktop.ini
 
 # Generated Spring Boot help file
 /backend/banking-platform/HELP.md
+
+# SonarQube local working data
+**/.sonar/
