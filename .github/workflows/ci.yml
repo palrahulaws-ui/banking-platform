@@ -74,19 +74,31 @@ jobs:
           exit-code: '0'
 
       - name: Enforce Trivy security policy
-        if: always()
         run: |
           if [ ! -s trivy-results.json ]; then
-            echo "ERROR: Trivy report missing or empty"
+            echo "::error::Trivy report missing or empty"
             exit 1
           fi
 
+          echo "========== Trivy Vulnerability Summary =========="
+
+          jq -r '
+            [.Results[]?.Vulnerabilities[]?
+              | select(.Severity == "CRITICAL" or .Severity == "HIGH")]
+            | if length == 0 then
+                "No HIGH or CRITICAL vulnerabilities found."
+              else
+                .[] |
+                "CVE: \(.VulnerabilityID)\nSeverity: \(.Severity)\nPackage: \(.PkgName)\nInstalled: \(.InstalledVersion)\nFixed: \(.FixedVersion // "No fix listed")\nTitle: \(.Title // "No title")\n---"
+              end
+          ' trivy-results.json
+
           FINDINGS=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL" or .Severity == "HIGH")] | length' trivy-results.json)
 
-          echo "HIGH/CRITICAL vulnerabilities found: $FINDINGS"
+          echo "Total HIGH/CRITICAL vulnerabilities: $FINDINGS"
 
           if [ "$FINDINGS" -gt 0 ]; then
-            echo "Security policy FAILED"
+            echo "::error::Security policy FAILED: HIGH/CRITICAL vulnerabilities detected."
             exit 1
           fi
 
